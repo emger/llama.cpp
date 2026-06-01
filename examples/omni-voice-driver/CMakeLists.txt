@@ -1,0 +1,13 @@
+set(TARGET llama-omni-voice-driver)
+add_executable(${TARGET} omni-voice-driver.cpp)
+install(TARGETS ${TARGET} RUNTIME)
+target_link_libraries(${TARGET} PRIVATE llama-common llama ggml cpp-httplib ${CMAKE_THREAD_LIBS_INIT})
+target_include_directories(${TARGET} PRIVATE ${CMAKE_SOURCE_DIR}/vendor/cpp-httplib)
+target_compile_features(${TARGET} PRIVATE cxx_std_17)
+
+# conditioning-assembly gate (omni_cond.hpp port of tools/omni_assemble_cond.py)
+set(TARGET2 llama-omni-cond-probe)
+add_executable(${TARGET2} omni-cond-probe.cpp)
+install(TARGETS ${TARGET2} RUNTIME)
+target_link_libraries(${TARGET2} PRIVATE ggml ${CMAKE_THREAD_LIBS_INIT})
+target_compile_features(${TARGET2} PRIVATE cxx_std_17)
