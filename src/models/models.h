@@ -568,6 +568,38 @@ struct llama_model_qwen3vlmoe : public llama_model_base {
 };
 
 
+// Qwen3-Omni Talker: 20-layer Qwen3-MoE codec decoder (qwen3vl-style attention with QK-norm +
+// interleaved M-RoPE, qwen2moe-style gated shared expert) + codebook-0 head (vocab 3072).
+struct llama_model_qwen3omni_talker : public llama_model_base {
+    llama_model_qwen3omni_talker(const struct llama_model_params & params) : llama_model_base(params) {}
+    void load_arch_hparams(llama_model_loader & ml) override;
+    void load_arch_tensors(llama_model_loader & ml) override;
+
+    struct graph : public llm_graph_context {
+        graph(const llama_model & model, const llm_graph_params & params);
+    };
+
+    std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
+};
+
+
+// Qwen3-Omni MTP (code predictor): 5-layer dense Qwen3 trunk (GQA 16/8, head_dim 128, SwiGLU,
+// per-head QK-RMSNorm, standard 1D NEOX RoPE). Carries the codebook-1 input embedding (token_embd)
+// and head (output); the other 14 residual-codebook input/output tables are selected per rollout
+// step outside the core graph (validation driver / Phase-5 live driver).
+struct llama_model_qwen3omni_mtp : public llama_model_base {
+    llama_model_qwen3omni_mtp(const struct llama_model_params & params) : llama_model_base(params) {}
+    void load_arch_hparams(llama_model_loader & ml) override;
+    void load_arch_tensors(llama_model_loader & ml) override;
+
+    struct graph : public llm_graph_context {
+        graph(const llama_model & model, const llm_graph_params & params);
+    };
+
+    std::unique_ptr<llm_graph_context> build_arch_graph(const llm_graph_params & params) const override;
+};
+
+
 struct llama_model_phi2 : public llama_model_base {
     llama_model_phi2(const struct llama_model_params & params) : llama_model_base(params) {}
     void load_arch_hparams(llama_model_loader & ml) override;
